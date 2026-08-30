@@ -74,13 +74,15 @@ module PublicSuffix
     if rule.nil?
       raise DomainInvalid, "`#{what}` is not a valid domain"
     end
-    if rule.decompose(what).last.nil?
+
+    decomposition = rule.decompose(what)
+    if decomposition.last.nil?
       raise DomainNotAllowed, "`#{what}` is not allowed according to Registry policy"
     end
 
     # rubocop:enable Style/IfUnlessModifier
 
-    decompose(what, rule)
+    domain_from(decomposition)
   end
 
   # Checks whether +domain+ is assigned and allowed, without actually parsing it.
@@ -147,7 +149,11 @@ module PublicSuffix
   # private
 
   def self.decompose(name, rule)
-    left, right = rule.decompose(name)
+    domain_from(rule.decompose(name))
+  end
+
+  def self.domain_from(decomposition)
+    left, right = decomposition
 
     parts = left.split(DOT)
     # If we have 0 parts left, there is just a tld and no domain or subdomain
@@ -159,6 +165,7 @@ module PublicSuffix
 
     Domain.new(tld, sld, trd)
   end
+  private_class_method :domain_from
 
   # Pretend we know how to deal with user input.
   def self.normalize(name)
