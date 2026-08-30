@@ -126,7 +126,7 @@ module PublicSuffix
     #
     # List <tt>one</tt> is equal to <tt>two</tt>, if <tt>two</tt> is an instance of
     # {PublicSuffix::List} and each +PublicSuffix::Rule::*+
-    # in list <tt>one</tt> is available in list <tt>two</tt>, in the same order.
+    # in list <tt>one</tt> is available in list <tt>two</tt>, regardless of insertion order.
     #
     # @param  other [PublicSuffix::List] the List to compare
     # @return [Boolean]
