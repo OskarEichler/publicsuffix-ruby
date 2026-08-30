@@ -48,7 +48,12 @@ module PublicSuffix
     #
     # @return [PublicSuffix::List]
     def self.default(**options)
-      @default ||= parse(File.read(DEFAULT_LIST_PATH, encoding: Encoding::UTF_8), **options)
+      return @default if @default_override
+
+      return @default ||= parse(File.read(DEFAULT_LIST_PATH, encoding: Encoding::UTF_8)) if options.empty?
+
+      @defaults ||= {}
+      @defaults[options] ||= parse(File.read(DEFAULT_LIST_PATH, encoding: Encoding::UTF_8), **options)
     end
 
     # Sets the default rule list to +value+.
@@ -57,6 +62,8 @@ module PublicSuffix
     # @return [PublicSuffix::List]
     def self.default=(value)
       @default = value
+      @default_override = !value.nil?
+      @defaults = nil
     end
 
     # Parse given +input+ treating the content as Public Suffix List.
