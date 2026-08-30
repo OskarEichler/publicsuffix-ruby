@@ -250,6 +250,14 @@ module PublicSuffix
         value == "" ? STAR : STAR + DOT + value
       end
 
+      # A wildcard rule requires an additional leading label, so its own
+      # value is not a match.
+      def match?(name)
+        return super if value == ""
+
+        super && name != value
+      end
+
       # Decomposes the domain name according to rule properties.
       #
       # @param  domain [#to_s] The domain name to decompose
