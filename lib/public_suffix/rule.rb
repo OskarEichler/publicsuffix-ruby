@@ -190,6 +190,18 @@ module PublicSuffix
         raise NotImplementedError
       end
 
+
+      private
+
+      def decompose_suffix(domain, suffix)
+        name = domain.to_s
+        separator = name.length - suffix.length - 1
+        return [nil, nil] if separator.negative?
+        return [nil, nil] unless name.end_with?(suffix) && name[separator] == DOT
+
+        [name[0...separator], suffix]
+      end
+
     end
 
     # Normal represents a standard rule (e.g. com).
@@ -207,9 +219,7 @@ module PublicSuffix
       # @param  domain [#to_s] The domain name to decompose
       # @return [Array<String>] The array with [trd + sld, tld].
       def decompose(domain)
-        suffix = parts.join('\.')
-        matches = domain.to_s.match(/^(.*)\.(#{suffix})$/)
-        matches ? matches[1..2] : [nil, nil]
+        decompose_suffix(domain, value)
       end
 
       # dot-split rule value and returns all rule parts
@@ -263,9 +273,16 @@ module PublicSuffix
       # @param  domain [#to_s] The domain name to decompose
       # @return [Array<String>] The array with [trd + sld, tld].
       def decompose(domain)
-        suffix = ([".*?"] + parts).join('\.')
-        matches = domain.to_s.match(/^(.*)\.(#{suffix})$/)
-        matches ? matches[1..2] : [nil, nil]
+        name = domain.to_s
+        value_start = name.length - value.length
+        return [nil, nil] if value_start.negative?
+
+        return [nil, nil] unless value == "" || (name.end_with?(value) && value_start.positive? && name[value_start - 1] == DOT)
+
+        separator = name.rindex(DOT, value_start - 2)
+        return [nil, nil] unless separator
+
+        [name[0...separator], name[(separator + 1)..]]
       end
 
       # dot-split rule value and returns all rule parts
@@ -301,9 +318,7 @@ module PublicSuffix
       # @param  domain [#to_s] The domain name to decompose
       # @return [Array<String>] The array with [trd + sld, tld].
       def decompose(domain)
-        suffix = parts.join('\.')
-        matches = domain.to_s.match(/^(.*)\.(#{suffix})$/)
-        matches ? matches[1..2] : [nil, nil]
+        decompose_suffix(domain, parts.join(DOT))
       end
 
       # dot-split rule value and returns all rule parts
