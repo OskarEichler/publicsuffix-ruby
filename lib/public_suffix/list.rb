@@ -109,6 +109,11 @@ module PublicSuffix
       yield(self) if block_given?
     end
 
+    def initialize_copy(other)
+      super
+      @rules = @rules.dup
+    end
+
 
     # Checks whether two lists are equal.
     #
